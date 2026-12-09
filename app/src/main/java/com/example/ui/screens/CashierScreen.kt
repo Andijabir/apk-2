@@ -156,42 +156,39 @@ fun CashierScreen(
         ) {
             // Header + Save Draft as Form / Reset
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("E-Cashier Register", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            text = if (draft.appliedTemplateTitle.isNotBlank()) {
-                                "Auto-filled: ${draft.appliedTemplateTitle}"
-                            } else {
-                                "Tap a preset form to auto-fill or build custom entry"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("E-Cashier Register", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        text = if (draft.appliedTemplateTitle.isNotBlank()) {
+                            "Auto-filled: ${draft.appliedTemplateTitle}"
+                        } else {
+                            "Tap a preset form to auto-fill or build custom entry"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = {
                                 editingTemplate = null
                                 showFormBuilderDialog = true
                             },
                             modifier = Modifier.testTag("cashier_save_as_form_btn"),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Icon(Icons.Default.BookmarkAdd, contentDescription = "Save as Form", modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Save Form", style = MaterialTheme.typography.labelLarge)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Save as Form", maxLines = 1, softWrap = false)
                         }
                         if (draft.lineItems.isNotEmpty() || draft.appliedTemplateTitle.isNotBlank()) {
-                            IconButton(
+                            OutlinedButton(
                                 onClick = onResetDraft,
-                                modifier = Modifier.testTag("cashier_reset_btn")
+                                modifier = Modifier.testTag("cashier_reset_btn"),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear draft")
+                                Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Clear", maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -213,10 +210,13 @@ fun CashierScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Icon(Icons.Default.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("E-Cashier Auto-Fill Forms", style = MaterialTheme.typography.titleMedium)
+                            Text("Auto-Fill Forms", style = MaterialTheme.typography.titleMedium)
                         }
                         TextButton(
                             onClick = {
@@ -231,7 +231,7 @@ fun CashierScreen(
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("New Form")
+                            Text("New Form", maxLines = 1, softWrap = false)
                         }
                     }
                     if (formTemplates.isEmpty()) {
@@ -401,15 +401,20 @@ fun CashierScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("2. Client / Counterparty", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "2. Client / Counterparty",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
                         if (selectedClient != null) {
                             TextButton(
                                 onClick = { onAutoFillFromClient(selectedClient) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.testTag("autofill_client_last_btn")
                             ) {
                                 Icon(Icons.Default.AutoFixHigh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Auto-Fill Last Order")
+                                Text("Last Order", maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -427,12 +432,15 @@ fun CashierScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                            ) {
                                 Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column {
                                     Text(
-                                        text = selectedClient?.name ?: "Walk-In / Unassigned Counterparty",
+                                        text = selectedClient?.name ?: "Walk-In / Unassigned",
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                     if (selectedClient != null) {
@@ -445,7 +453,13 @@ fun CashierScreen(
                                     }
                                 }
                             }
-                            Text("Select", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                "Select",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                         DropdownMenu(
                             expanded = clientMenuExpanded,
@@ -483,27 +497,28 @@ fun CashierScreen(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Text("3. Line Items & Amounts", style = MaterialTheme.typography.titleMedium)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("3. Line Items & Amounts", style = MaterialTheme.typography.titleMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedButton(
-                                onClick = { showCatalogPickerDialog = true },
-                                modifier = Modifier.testTag("add_from_catalog_btn"),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                            ) {
-                                Text("+ Catalog")
-                            }
-                            OutlinedButton(
-                                onClick = { showCustomItemDialog = true },
-                                modifier = Modifier.testTag("add_custom_line_btn"),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                            ) {
-                                Text("+ Custom")
-                            }
+                        OutlinedButton(
+                            onClick = { showCatalogPickerDialog = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("add_from_catalog_btn"),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                        ) {
+                            Text("+ From Catalog", maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = { showCustomItemDialog = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("add_custom_line_btn"),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                        ) {
+                            Text("+ Custom Entry", maxLines = 1, softWrap = false)
                         }
                     }
 
@@ -516,7 +531,7 @@ fun CashierScreen(
                                 .padding(14.dp)
                         ) {
                             Text(
-                                text = "No line items yet. Add from Supply/Service Catalog or tap + Custom for a direct amount.",
+                                text = "No line items yet. Add from Supply/Service Catalog or tap + Custom Entry for a direct amount.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -531,7 +546,7 @@ fun CashierScreen(
                             } else null
                             val lowStockAlert = stockAfter != null && stockAfter <= (catalogRef?.minStockThreshold ?: 0.0)
 
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(MaterialTheme.shapes.small)
@@ -541,54 +556,78 @@ fun CashierScreen(
                                         if (lowStockAlert) ledgerColors.warningYellow else ledgerColors.silverBorder,
                                         MaterialTheme.shapes.small
                                     )
-                                    .padding(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(line.itemName, style = MaterialTheme.typography.labelLarge)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Text(
-                                        text = "${formatQty(line.quantity)} × ${formatMoney(line.unitPrice, sym)}  (Cost ${formatMoney(line.unitCost, sym)})",
-                                        style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = line.itemName,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp)
                                     )
-                                    if (lowStockAlert && stockAfter != null) {
+                                    Text(
+                                        text = formatMoney(line.quantity * line.unitPrice, sym),
+                                        style = MonoTabularStyle.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                                        ),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "${formatMoney(line.unitPrice, sym)} ea · Cost ${formatMoney(line.unitCost, sym)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(
+                                            onClick = {
+                                                if (line.quantity > 1.0) {
+                                                    onUpdateLineItem(idx, line.copy(quantity = line.quantity - 1.0))
+                                                }
+                                            },
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Text("-", style = MaterialTheme.typography.titleMedium)
+                                        }
                                         Text(
-                                            text = "Stock warning: ${formatQty(stockAfter)} left after entry",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = ledgerColors.onWarningYellowBg
+                                            formatQty(line.quantity),
+                                            style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold),
+                                            modifier = Modifier.padding(horizontal = 4.dp)
                                         )
+                                        IconButton(
+                                            onClick = {
+                                                onUpdateLineItem(idx, line.copy(quantity = line.quantity + 1.0))
+                                            },
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Text("+", style = MaterialTheme.typography.titleMedium)
+                                        }
+                                        IconButton(
+                                            onClick = { onRemoveLineItem(idx) },
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Remove line", modifier = Modifier.size(16.dp))
+                                        }
                                     }
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
-                                        onClick = {
-                                            if (line.quantity > 1.0) {
-                                                onUpdateLineItem(idx, line.copy(quantity = line.quantity - 1.0))
-                                            }
-                                        },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Text("-", style = MaterialTheme.typography.titleMedium)
-                                    }
+                                if (lowStockAlert && stockAfter != null) {
                                     Text(
-                                        formatQty(line.quantity),
-                                        style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold),
-                                        modifier = Modifier.padding(horizontal = 4.dp)
+                                        text = "Stock warning: ${formatQty(stockAfter)} left after entry",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = ledgerColors.onWarningYellowBg
                                     )
-                                    IconButton(
-                                        onClick = {
-                                            onUpdateLineItem(idx, line.copy(quantity = line.quantity + 1.0))
-                                        },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Text("+", style = MaterialTheme.typography.titleMedium)
-                                    }
-                                    IconButton(
-                                        onClick = { onRemoveLineItem(idx) },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Remove line", modifier = Modifier.size(16.dp))
-                                    }
                                 }
                             }
                         }
@@ -640,6 +679,11 @@ fun CashierScreen(
                         PaymentStatus.entries.forEach { status ->
                             val selected = draft.paymentStatus == status
                             val isOverdue = status == PaymentStatus.OVERDUE
+                            val shortStatus = when (status) {
+                                PaymentStatus.PAID -> "Paid"
+                                PaymentStatus.PENDING -> "Pending"
+                                PaymentStatus.OVERDUE -> "Overdue"
+                            }
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -652,12 +696,14 @@ fun CashierScreen(
                                         }
                                     )
                                     .clickable { onUpdateDraft { it.copy(paymentStatus = status) } }
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    status.label,
-                                    style = MaterialTheme.typography.labelMedium,
+                                    shortStatus,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     color = when {
                                         selected && isOverdue -> ledgerColors.onWarningYellowBg
                                         selected -> MaterialTheme.colorScheme.onSecondary
@@ -688,16 +734,16 @@ fun CashierScreen(
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
-                        if (draft.entryType == TransactionType.SALE_INCOME) {
-                            OutlinedTextField(
-                                value = draft.autoPutBackPercent,
-                                onValueChange = { v -> onUpdateDraft { it.copy(autoPutBackPercent = v) } },
-                                label = { Text("Put-Back %") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                    }
+                    if (draft.entryType == TransactionType.SALE_INCOME) {
+                        OutlinedTextField(
+                            value = draft.autoPutBackPercent,
+                            onValueChange = { v -> onUpdateDraft { it.copy(autoPutBackPercent = v) } },
+                            label = { Text("Auto Put-Back % of Profit (optional)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
 
                     OutlinedTextField(
@@ -745,36 +791,76 @@ fun CashierScreen(
                             )
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Subtotal / Tax", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            "${formatMoney(subtotal, sym)} + ${formatMoney(taxAmount, sym)} tax",
-                            style = MonoTabularStyle
+                            "Subtotal / Tax",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        Text(
+                            "${formatMoney(subtotal, sym)} + ${formatMoney(taxAmount, sym)}",
+                            style = MonoTabularStyle,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Est. Profit Impact", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Est. Profit Impact",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
                         Text(
                             formatMoney(estProfitImpact, sym, includeSign = true),
                             style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold),
-                            color = if (estProfitImpact < 0) ledgerColors.onWarningYellowBg else ledgerColors.profitInk
+                            color = if (estProfitImpact < 0) ledgerColors.onWarningYellowBg else ledgerColors.profitInk,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     if (autoPutBackAmt > 0.0) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Auto Put-Back (${formatQty(autoPutBackPct)}%)", style = MaterialTheme.typography.bodyMedium)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Auto Put-Back (${formatQty(autoPutBackPct)}%)",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                            )
                             Text(
                                 formatMoney(autoPutBackAmt, sym),
                                 style = MonoTabularStyle,
-                                color = ledgerColors.reinvestInk
+                                color = ledgerColors.reinvestInk,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Total Entry Amount", style = MaterialTheme.typography.titleMedium)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Total Entry Amount",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
                         Text(
                             formatMoney(totalAmount, sym),
-                            style = MaterialTheme.typography.titleLarge.merge(MonoTabularStyle).copy(fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleLarge.merge(MonoTabularStyle).copy(fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Spacer(Modifier.height(4.dp))
@@ -1096,7 +1182,7 @@ private fun FormTemplateEditorDialog(
                     OutlinedTextField(
                         value = putBackText,
                         onValueChange = { putBackText = it },
-                        label = { Text("Auto Put-Back %") },
+                        label = { Text("Put-Back %") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -1120,7 +1206,9 @@ private fun FormTemplateEditorDialog(
                             Text(
                                 t.shortLabel,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1137,7 +1225,7 @@ private fun FormTemplateEditorDialog(
                     OutlinedTextField(
                         value = discountText,
                         onValueChange = { discountText = it },
-                        label = { Text("Discount ($currencySymbol)") },
+                        label = { Text("Disc ($currencySymbol)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -1170,13 +1258,13 @@ private fun FormTemplateEditorDialog(
                         Text(
                             "${l.itemName} (${formatQty(l.quantity)} × ${formatMoney(l.unitPrice, currencySymbol)})",
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
                         IconButton(
                             onClick = { templateLines = templateLines.toMutableList().apply { removeAt(idx) } },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "Remove", modifier = Modifier.size(15.dp))
+                            Icon(Icons.Default.Delete, contentDescription = "Remove", modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -1190,7 +1278,7 @@ private fun FormTemplateEditorDialog(
                         onValueChange = { quickItemName = it },
                         label = { Text("Item") },
                         singleLine = true,
-                        modifier = Modifier.weight(1.3f)
+                        modifier = Modifier.weight(1.5f)
                     )
                     OutlinedTextField(
                         value = quickItemAmount,

@@ -10,12 +10,15 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -195,7 +198,9 @@ fun VaultScreen(
             // Profiles Section: Clients CRM & Information on Me
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     VaultNavCard(
@@ -205,6 +210,7 @@ fun VaultScreen(
                         onClick = { onChangeSubRoute(VaultSubRoute.CLIENTS) },
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .testTag("vault_clients_card")
                     )
                     VaultNavCard(
@@ -214,6 +220,7 @@ fun VaultScreen(
                         onClick = { onChangeSubRoute(VaultSubRoute.OWNER_INFO) },
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .testTag("vault_owner_card")
                     )
                 }
@@ -315,19 +322,21 @@ fun VaultScreen(
                             ) {
                                 Button(
                                     onClick = { launchExport(purpose, ExportFormat.PDF) },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("export_pdf_${purpose.name}")
                                 ) {
-                                    Text("Export PDF")
+                                    Text("Export PDF", maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(
                                     onClick = { launchExport(purpose, ExportFormat.CSV) },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("export_csv_${purpose.name}")
                                 ) {
-                                    Text("Export CSV")
+                                    Text("Export CSV", maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -362,25 +371,27 @@ fun VaultScreen(
                                     "silverledger_backup_${formatIsoDate(System.currentTimeMillis())}.json"
                                 )
                             },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("backup_export_json_btn")
                         ) {
-                            Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Export Backup")
+                            Text("Export .json", maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
                             onClick = {
                                 backupImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                             },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("backup_import_json_btn")
                         ) {
-                            Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Import File")
+                            Text("Import .json", maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -420,15 +431,26 @@ fun VaultScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = { onConfirmImportBackup(preview, true) }) {
-                    Text("Replace All")
+                Button(
+                    onClick = { onConfirmImportBackup(preview, true) },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text("Replace All", maxLines = 1, softWrap = false)
                 }
             },
             dismissButton = {
-                Row {
-                    TextButton(onClick = onDismissBackupPreview) { Text("Cancel") }
-                    OutlinedButton(onClick = { onConfirmImportBackup(preview, false) }) {
-                        Text("Merge")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(
+                        onClick = onDismissBackupPreview,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                    ) {
+                        Text("Cancel", maxLines = 1, softWrap = false)
+                    }
+                    OutlinedButton(
+                        onClick = { onConfirmImportBackup(preview, false) },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text("Merge", maxLines = 1, softWrap = false)
                     }
                 }
             }

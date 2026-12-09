@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +61,7 @@ import com.example.ui.theme.MonoTabularStyle
 import com.example.util.formatDateShort
 import com.example.util.formatMoney
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ClientDirectoryView(
     clients: List<ClientEntity>,
@@ -100,34 +103,40 @@ fun ClientDirectoryView(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack, modifier = Modifier.testTag("clients_back_btn")) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
-                        Column {
-                            Text("Client Directory", style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                "${clients.size} client profiles · KYC & lifetime ledger",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            editingClient = null
-                            showEditDialog = true
-                        },
-                        modifier = Modifier.testTag("clients_add_btn")
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Add")
+                        Row(
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = onBack, modifier = Modifier.testTag("clients_back_btn")) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Client Directory", style = MaterialTheme.typography.headlineMedium)
+                                Text(
+                                    "${clients.size} profiles · KYC & lifetime ledger",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                editingClient = null
+                                showEditDialog = true
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.testTag("clients_add_btn")
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Add", maxLines = 1, softWrap = false)
+                        }
                     }
                 }
             }
@@ -195,7 +204,7 @@ fun ClientDirectoryView(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(client.name, style = MaterialTheme.typography.titleMedium)
                                 val sub = listOfNotNull(
                                     client.companyName.takeIf { it.isNotBlank() },
@@ -222,7 +231,9 @@ fun ClientDirectoryView(
                                         client.kycStatus.label,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (client.kycStatus == KycStatus.FLAGGED) ledgerColors.onWarningYellowBg
-                                        else MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                                 IconButton(
@@ -236,9 +247,10 @@ fun ClientDirectoryView(
                             }
                         }
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 "Lifetime: ${formatMoney(totalSpend, currencySymbol)} (${clientTxs.size} tx)",
@@ -305,9 +317,22 @@ fun ClientDirectoryView(
                     } else {
                         clientTxs.take(10).forEach { pair ->
                             val t = pair.transaction
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("${formatDateShort(t.timestamp)} · ${t.referenceCode}", style = MaterialTheme.typography.bodyMedium)
-                                Text(formatMoney(t.totalAmount, currencySymbol), style = MonoTabularStyle)
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "${formatDateShort(t.timestamp)} · ${t.referenceCode}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                )
+                                Text(
+                                    formatMoney(t.totalAmount, currencySymbol),
+                                    style = MonoTabularStyle,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -320,6 +345,7 @@ fun ClientDirectoryView(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClientEditorDialog(
     initial: ClientEntity?,
@@ -347,22 +373,27 @@ private fun ClientEditorDialog(
             ) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Client Full Name *") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = company, onValueChange = { company = it }, label = { Text("Company / Organization") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     ClientCategory.entries.forEach { cat ->
                         val sel = cat == category
                         Box(
                             modifier = Modifier
-                                .weight(1f)
                                 .clip(MaterialTheme.shapes.small)
                                 .background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable { category = cat }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 cat.label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -372,22 +403,27 @@ private fun ClientEditorDialog(
                 OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Billing Address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("KYC / AML Status", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     KycStatus.entries.forEach { kyc ->
                         val sel = kyc == kycStatus
                         Box(
                             modifier = Modifier
-                                .weight(1f)
                                 .clip(MaterialTheme.shapes.small)
                                 .background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable { kycStatus = kyc }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                kyc.name,
+                                kyc.label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }

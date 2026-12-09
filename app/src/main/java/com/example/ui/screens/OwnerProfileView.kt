@@ -76,7 +76,7 @@ fun OwnerProfileView(
                     IconButton(onClick = onBack, modifier = Modifier.testTag("owner_back_btn")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text("Information on Me", style = MaterialTheme.typography.headlineMedium)
                         Text(
                             "Used across Tax, Bank & AML PDF/CSV headers",
@@ -110,14 +110,14 @@ fun OwnerProfileView(
                     OutlinedTextField(
                         value = legalEntity,
                         onValueChange = { legalEntity = it },
-                        label = { Text("Legal Entity Type") },
+                        label = { Text("Entity Type") },
                         singleLine = true,
-                        modifier = Modifier.weight(1.2f)
+                        modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
                         value = taxId,
                         onValueChange = { taxId = it },
-                        label = { Text("Tax ID / NPWP / EIN") },
+                        label = { Text("Tax ID / EIN") },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -128,7 +128,7 @@ fun OwnerProfileView(
                     OutlinedTextField(
                         value = bankName,
                         onValueChange = { bankName = it },
-                        label = { Text("Primary Bank Name") },
+                        label = { Text("Bank Name") },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -175,15 +175,19 @@ fun OwnerProfileView(
                         onValueChange = { currencySymbol = it.take(4) },
                         label = { Text("Symbol ($/Rp/€)") },
                         singleLine = true,
-                        modifier = Modifier.weight(0.8f)
+                        modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
                         value = currencyCode,
                         onValueChange = { currencyCode = it.uppercase().take(5) },
-                        label = { Text("Code (USD/IDR)") },
+                        label = { Text("Currency Code") },
                         singleLine = true,
-                        modifier = Modifier.weight(0.9f)
+                        modifier = Modifier.weight(1f)
                     )
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = defaultTax,
                         onValueChange = { defaultTax = it },
@@ -192,17 +196,15 @@ fun OwnerProfileView(
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
+                    OutlinedTextField(
+                        value = amlThreshold,
+                        onValueChange = { amlThreshold = it },
+                        label = { Text("AML Flag Limit") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.weight(1.2f)
+                    )
                 }
-            }
-            item {
-                OutlinedTextField(
-                    value = amlThreshold,
-                    onValueChange = { amlThreshold = it },
-                    label = { Text("AML Single-Tx Flag Threshold") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
             item {
                 OutlinedTextField(

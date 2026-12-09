@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +33,6 @@ import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -48,8 +49,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.OwnerProfileEntity
 import com.example.data.model.TimePeriod
@@ -59,6 +60,7 @@ import com.example.ui.theme.LocalLedgerColors
 import com.example.ui.theme.MonoTabularStyle
 import com.example.util.formatMoney
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OverviewScreen(
     owner: OwnerProfileEntity,
@@ -86,7 +88,7 @@ fun OverviewScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Architectural Metallic Masthead
+            // Architectural Metallic Masthead — Spacious Mobile-First Layout (Zero Cropping)
             item {
                 Box(
                     modifier = Modifier
@@ -100,24 +102,26 @@ fun OverviewScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .matchParentSize()
-                            .alpha(0.24f)
+                            .alpha(0.22f)
                     )
                     Box(
                         modifier = Modifier
                             .matchParentSize()
                             .background(
-                                Brush.horizontalGradient(
+                                Brush.verticalGradient(
                                     colors = listOf(
                                         MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.80f)
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.86f)
                                     )
                                 )
                             )
                     )
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Image(
@@ -125,7 +129,7 @@ fun OverviewScreen(
                                 contentDescription = "SilverLedger logo",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(42.dp)
+                                    .size(44.dp)
                                     .clip(MaterialTheme.shapes.small)
                                     .border(1.dp, ledgerColors.silverBorder, MaterialTheme.shapes.small)
                             )
@@ -133,61 +137,60 @@ fun OverviewScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = owner.businessName.ifBlank {
-                                        owner.ownerName.ifBlank { "SilverLedger Command" }
+                                        owner.ownerName.ifBlank { "SilverLedger" }
                                     },
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = if (owner.taxId.isNotBlank()) {
-                                        "${owner.legalEntityType} · Tax ID ${owner.taxId}"
+                                        "${owner.legalEntityType} · Tax ${owner.taxId}"
                                     } else {
-                                        "Offline Financial, Supply & Compliance Ledger"
+                                        "Offline Cashier, Supply & Compliance Ledger"
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
-                                onClick = onNavigateToOwnerInfo,
-                                modifier = Modifier.testTag("overview_owner_info_btn"),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Default.Person, contentDescription = "My Info", modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("My Info", style = MaterialTheme.typography.labelLarge)
-                            }
                         }
 
-                        Spacer(Modifier.height(14.dp))
-                        Row(
+                        Column {
+                            Text(
+                                text = "NET CASH POSITION",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = formatMoney(metrics.netCashPosition, sym, includeSign = true),
+                                style = MaterialTheme.typography.displayLarge.merge(MonoTabularStyle).copy(fontSize = 30.sp, lineHeight = 36.sp),
+                                color = if (metrics.netCashPosition < 0) ledgerColors.warningYellow
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Bottom
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column {
-                                Text(
-                                    text = "NET CASH POSITION",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = formatMoney(metrics.netCashPosition, sym, includeSign = true),
-                                    style = MaterialTheme.typography.displayLarge.merge(MonoTabularStyle),
-                                    color = if (metrics.netCashPosition < 0) ledgerColors.warningYellow
-                                    else MaterialTheme.colorScheme.onSurface
-                                )
-                            }
                             Button(
                                 onClick = onNavigateToCashier,
-                                modifier = Modifier.testTag("overview_open_cashier_btn")
+                                modifier = Modifier.testTag("overview_open_cashier_btn"),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                             ) {
                                 Icon(Icons.Default.AddCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("E-Cashier")
+                                Text("Open E-Cashier", maxLines = 1, softWrap = false)
+                            }
+                            OutlinedButton(
+                                onClick = onNavigateToOwnerInfo,
+                                modifier = Modifier.testTag("overview_owner_info_btn"),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                            ) {
+                                Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("My Info", maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -225,6 +228,7 @@ fun OverviewScreen(
                                 color = ledgerColors.onWarningYellowBg
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
@@ -263,6 +267,7 @@ fun OverviewScreen(
                             Text(
                                 text = period.label,
                                 style = MaterialTheme.typography.labelLarge,
+                                softWrap = false,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary
                                 else MaterialTheme.colorScheme.onSurface
                             )
@@ -271,7 +276,7 @@ fun OverviewScreen(
                 }
             }
 
-            // 4 Core Financial Metrics: Gross Revenue, Net Profit, Put Back, Losses
+            // 4 Core Financial Metrics: Net Profit, Put Back, Total Loss, OpEx & Stock
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -281,15 +286,15 @@ fun OverviewScreen(
                         KpiMetricCard(
                             title = "Net Profit",
                             value = formatMoney(metrics.netProfit, sym, includeSign = true),
-                            subtitle = "Gross Rev ${formatMoney(metrics.grossRevenue, sym)}",
+                            subtitle = "Rev ${formatMoney(metrics.grossRevenue, sym)}",
                             icon = Icons.Default.TrendingUp,
                             isWarning = metrics.netProfit < 0.0,
                             modifier = Modifier.weight(1f)
                         )
                         KpiMetricCard(
-                            title = "Put Back (Reinvested)",
+                            title = "Put Back",
                             value = formatMoney(metrics.totalPutBack, sym),
-                            subtitle = "Capital retained in biz",
+                            subtitle = "Reinvested capital",
                             icon = Icons.Default.SaveAlt,
                             isWarning = false,
                             modifier = Modifier.weight(1f)
@@ -300,15 +305,15 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         KpiMetricCard(
-                            title = "Total Loss / Write-Off",
+                            title = "Total Loss",
                             value = formatMoney(metrics.totalLoss, sym),
-                            subtitle = if (metrics.totalLoss > 0) "Friction alert active" else "Zero shrinkage",
+                            subtitle = if (metrics.totalLoss > 0) "Write-offs recorded" else "Zero shrinkage",
                             icon = Icons.Default.Warning,
                             isWarning = metrics.totalLoss > 0.0,
                             modifier = Modifier.weight(1f)
                         )
                         KpiMetricCard(
-                            title = "Restock & OpEx",
+                            title = "OpEx & Stock",
                             value = formatMoney(metrics.totalExpenses + metrics.totalRestockSpend, sym),
                             subtitle = "Supply ${formatMoney(metrics.totalRestockSpend, sym)}",
                             icon = Icons.Default.Inventory2,
@@ -329,7 +334,7 @@ fun OverviewScreen(
                             .background(ledgerColors.warningYellowBg)
                             .border(1.dp, ledgerColors.warningYellow, MaterialTheme.shapes.medium)
                             .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -345,9 +350,10 @@ fun OverviewScreen(
                                 color = ledgerColors.onWarningYellowBg
                             )
                         }
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (metrics.lowStockCount > 0) {
                                 AlertPill(
@@ -380,31 +386,30 @@ fun OverviewScreen(
                 )
             }
 
-            // Quick Actions Bar
+            // Quick Actions Bar (Wrapped comfortably so text never crops)
             item {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
                         onClick = onNavigateToExports,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("overview_exports_btn")
+                        modifier = Modifier.testTag("overview_exports_btn"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Tax / Bank / AML")
+                        Text("Tax, Bank & AML Export", maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
                         onClick = onNavigateToCatalog,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("overview_catalog_btn")
+                        modifier = Modifier.testTag("overview_catalog_btn"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Icon(Icons.Default.Inventory2, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Supply/Demand")
+                        Text("Supply & Demand", maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -441,12 +446,11 @@ private fun KpiMetricCard(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = titleColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
+            Spacer(Modifier.width(4.dp))
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -457,18 +461,17 @@ private fun KpiMetricCard(
         Spacer(Modifier.height(8.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge.merge(MonoTabularStyle).copy(fontWeight = FontWeight.Bold),
-            color = valueColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            style = MaterialTheme.typography.titleMedium.merge(MonoTabularStyle).copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            ),
+            color = valueColor
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
-            color = titleColor.copy(alpha = 0.85f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            style = MaterialTheme.typography.labelMedium,
+            color = titleColor.copy(alpha = 0.85f)
         )
     }
 }
@@ -484,11 +487,12 @@ private fun AlertPill(
             .clip(MaterialTheme.shapes.small)
             .background(ledgerColors.warningYellow)
             .clickable { onClick() }
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
+            softWrap = false,
             color = Color(0xFF1A1500)
         )
     }

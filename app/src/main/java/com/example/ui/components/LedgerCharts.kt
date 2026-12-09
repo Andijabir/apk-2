@@ -6,9 +6,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -40,9 +45,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.data.model.CatalogItemType
 import com.example.ui.ChartPeriodBucket
 import com.example.ui.DashboardMetrics
@@ -56,8 +59,8 @@ import kotlin.math.max
 enum class ChartVisualType(val label: String) {
     CASHFLOW_BARS("P&L Bars"),
     ALLOCATION_RING("Allocation"),
-    SUPPLY_DEMAND("Supply/Demand"),
-    BALANCE_TREND("Trend")
+    SUPPLY_DEMAND("Supply vs Demand"),
+    BALANCE_TREND("Cash Trend")
 }
 
 @Composable
@@ -78,48 +81,37 @@ fun VisualizationLabCard(
             .border(1.dp, ledgerColors.silverBorder, MaterialTheme.shapes.large)
             .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Visual Analytics",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = chartTypes[activeChart].label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = "Visual Analytics",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
         Spacer(Modifier.height(10.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             chartTypes.forEachIndexed { idx, type ->
                 val selected = idx == activeChart
                 Box(
                     modifier = Modifier
-                        .weight(1f)
                         .clip(MaterialTheme.shapes.small)
                         .background(
                             if (selected) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .clickable { activeChart = idx }
-                        .padding(vertical = 8.dp),
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = type.label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelLarge,
+                        softWrap = false,
                         color = if (selected) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -148,6 +140,7 @@ fun VisualizationLabCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CashflowGroupedBarChart(
     buckets: List<ChartPeriodBucket>,
@@ -171,22 +164,23 @@ private fun CashflowGroupedBarChart(
 
     Column {
         val active = buckets.getOrNull(selectedIdx) ?: buckets.last()
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.small)
                 .background(ledgerColors.silverCardMuted)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(active.label, style = MaterialTheme.typography.labelLarge)
-            Text(
-                text = "In ${formatMoney(active.revenue, currencySymbol)} · PB ${formatMoney(active.putBack, currencySymbol)} · Out ${formatMoney(active.lossAndExpense, currencySymbol)}",
-                style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BucketStatMini("Inflow", formatMoney(active.revenue, currencySymbol), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+                BucketStatMini("Put Back", formatMoney(active.putBack, currencySymbol), ledgerColors.reinvestInk, Modifier.weight(1f))
+                BucketStatMini("Out/Loss", formatMoney(active.lossAndExpense, currencySymbol), ledgerColors.warningYellow, Modifier.weight(1f))
+            }
         }
         Spacer(Modifier.height(12.dp))
         Canvas(
@@ -204,9 +198,8 @@ private fun CashflowGroupedBarChart(
         ) {
             val slotW = size.width / buckets.size
             val barW = (slotW * 0.22f).coerceIn(6f, 22f)
-            val chartH = size.height - 20f
+            val chartH = size.height - 12f
 
-            // Subtle horizontal silver gridlines
             for (i in 0..3) {
                 val yLine = chartH * (i / 3f)
                 drawLine(
@@ -252,15 +245,52 @@ private fun CashflowGroupedBarChart(
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                buckets.first().label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (buckets.size > 1) {
+                Text(
+                    buckets.last().label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             ChartLegendDot("Revenue", ledgerColors.chartRevenue)
             ChartLegendDot("Put Back", ledgerColors.chartPutBack)
             ChartLegendDot("Loss / Outflow", ledgerColors.chartLoss)
         }
+    }
+}
+
+@Composable
+private fun BucketStatMini(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold, fontSize = MaterialTheme.typography.labelLarge.fontSize),
+            color = valueColor,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 
@@ -287,19 +317,20 @@ private fun CapitalAllocationDonutChart(
         label = "donutAnim"
     )
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("chart_allocation_ring"),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Box(
-            modifier = Modifier.size(152.dp),
+            modifier = Modifier.size(164.dp),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize().padding(10.dp)) {
                 var startAngle = -90f
-                val strokeW = 24.dp.toPx()
+                val strokeW = 22.dp.toPx()
                 slices.forEach { (_, amount, color) ->
                     val sweep = ((amount / total).toFloat() * 360f) * animProgress
                     if (sweep > 0.5f) {
@@ -323,15 +354,19 @@ private fun CapitalAllocationDonutChart(
                 )
             }
         }
-        Spacer(Modifier.width(16.dp))
+
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             slices.forEach { (label, amount, color) ->
                 val pct = (amount / total * 100.0).toInt()
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.small)
+                        .background(ledgerColors.silverCardMuted)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -342,13 +377,13 @@ private fun CapitalAllocationDonutChart(
                                 .clip(CircleShape)
                                 .background(color)
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(label, style = MaterialTheme.typography.bodyMedium)
                     }
                     Text(
                         "${pct}% · ${formatMoney(amount, currencySymbol)}",
-                        style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MonoTabularStyle.copy(fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.labelLarge.fontSize),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -356,6 +391,7 @@ private fun CapitalAllocationDonutChart(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SupplyDemandComparisonChart(
     stats: List<SupplyDemandStat>,
@@ -373,40 +409,30 @@ private fun SupplyDemandComparisonChart(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("chart_supply_demand"),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         topItems.forEach { stat ->
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stat.item.name,
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    val stockLabel = if (stat.item.type == CatalogItemType.GOODS) {
-                        "Sold ${formatQty(stat.demandUnits)} · Stock ${formatQty(stat.item.currentStock)}"
-                    } else {
-                        "Booked ${formatQty(stat.demandUnits)} · ${formatMoney(stat.demandRevenue, currencySymbol)}"
-                    }
-                    Text(
-                        text = stockLabel,
-                        style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                        color = if (stat.isLowStock) ledgerColors.warningYellow else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stat.item.name,
+                    style = MaterialTheme.typography.labelLarge
+                )
+                val stockLabel = if (stat.item.type == CatalogItemType.GOODS) {
+                    "Sold ${formatQty(stat.demandUnits)} · Stock ${formatQty(stat.item.currentStock)} ${stat.item.unitLabel}"
+                } else {
+                    "Booked ${formatQty(stat.demandUnits)} · ${formatMoney(stat.demandRevenue, currencySymbol)}"
                 }
-                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stockLabel,
+                    style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
+                    color = if (stat.isLowStock) ledgerColors.onWarningYellowBg else MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(14.dp)
                 ) {
                     val trackH = 6.dp.toPx()
-                    // Demand bar (Gunmetal)
                     val demandW = ((stat.demandUnits / maxUnits).toFloat() * size.width).coerceAtLeast(4f)
                     drawRoundRect(
                         color = ledgerColors.chartRevenue,
@@ -414,7 +440,6 @@ private fun SupplyDemandComparisonChart(
                         size = Size(demandW, trackH),
                         cornerRadius = CornerRadius(4f, 4f)
                     )
-                    // Supply bar (Silver, or Signal Yellow if low stock)
                     if (stat.item.type == CatalogItemType.GOODS) {
                         val supplyW = ((stat.item.currentStock / maxUnits).toFloat() * size.width).coerceAtLeast(4f)
                         drawRoundRect(
@@ -427,7 +452,10 @@ private fun SupplyDemandComparisonChart(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             ChartLegendDot("Demand Sold", ledgerColors.chartRevenue)
             ChartLegendDot("Supply Stock", ledgerColors.chartCost)
             ChartLegendDot("Low Stock Alert", ledgerColors.warningYellow)
@@ -454,9 +482,16 @@ private fun CumulativeBalanceAreaChart(
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Cumulative Cash Trajectory", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Cumulative Trajectory",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
             Text(
                 formatMoney(latest, currencySymbol, includeSign = true),
                 style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold),
@@ -516,6 +551,22 @@ private fun CumulativeBalanceAreaChart(
                     center = pt
                 )
             }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                buckets.first().label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                buckets.last().label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

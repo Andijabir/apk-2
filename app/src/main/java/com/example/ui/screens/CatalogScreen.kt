@@ -119,30 +119,36 @@ fun CatalogScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Supply & Demand", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            text = "Inventory value ${formatMoney(totalStockCostValue, sym)} · Total demand ${formatQty(totalDemandUnits)} units",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            editingItem = null
-                            showEditDialog = true
-                        },
-                        modifier = Modifier.testTag("catalog_add_item_btn")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Add Item")
+                        Text(
+                            "Supply & Demand",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                editingItem = null
+                                showEditDialog = true
+                            },
+                            modifier = Modifier.testTag("catalog_add_item_btn"),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Add", maxLines = 1, softWrap = false)
+                        }
                     }
+                    Text(
+                        text = "Inventory value ${formatMoney(totalStockCostValue, sym)} · Total demand ${formatQty(totalDemandUnits)} units",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
@@ -246,9 +252,13 @@ fun CatalogScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(item.name, style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
                                     if (stat.isLowStock) {
                                         Spacer(Modifier.width(6.dp))
                                         Icon(
@@ -266,7 +276,7 @@ fun CatalogScreen(
                                     else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Row {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = {
                                         editingItem = item
@@ -283,16 +293,39 @@ fun CatalogScreen(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Bottom
                         ) {
-                            Text(
-                                "Sell ${formatMoney(item.unitPrice, sym)} / ${item.unitLabel}  (Cost ${formatMoney(item.unitCost, sym)})",
-                                style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize)
-                            )
-                            Text(
-                                "Demand: ${formatQty(stat.demandUnits)} ${item.unitLabel}",
-                                style = MonoTabularStyle.copy(fontWeight = FontWeight.Bold, fontSize = MaterialTheme.typography.bodyMedium.fontSize)
-                            )
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                Text(
+                                    "Sell ${formatMoney(item.unitPrice, sym)} / ${item.unitLabel}",
+                                    style = MonoTabularStyle.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                                    )
+                                )
+                                Text(
+                                    "Unit cost ${formatMoney(item.unitCost, sym)}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    "Demand",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    "${formatQty(stat.demandUnits)} ${item.unitLabel}",
+                                    style = MonoTabularStyle.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
 
                         if (item.type == CatalogItemType.GOODS) {
@@ -315,13 +348,14 @@ fun CatalogScreen(
                                     "Supply: ${formatQty(item.currentStock)} ${item.unitLabel} (Min ${formatQty(item.minStockThreshold)})",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (stat.isLowStock) ledgerColors.onWarningYellowBg
-                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 )
                                 OutlinedButton(
                                     onClick = { restockTarget = item },
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text("+ Restock")
+                                    Text("+ Restock", maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -416,14 +450,14 @@ private fun CatalogItemEditorDialog(
                     OutlinedTextField(
                         value = sku,
                         onValueChange = { sku = it },
-                        label = { Text("SKU / Code") },
+                        label = { Text("SKU") },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
                         value = unitLabel,
                         onValueChange = { unitLabel = it },
-                        label = { Text("Unit (hrs/pcs)") },
+                        label = { Text("Unit") },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -451,7 +485,7 @@ private fun CatalogItemEditorDialog(
                         OutlinedTextField(
                             value = stock,
                             onValueChange = { stock = it },
-                            label = { Text("Current Stock") },
+                            label = { Text("Stock") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
@@ -459,7 +493,7 @@ private fun CatalogItemEditorDialog(
                         OutlinedTextField(
                             value = minStock,
                             onValueChange = { minStock = it },
-                            label = { Text("Alert Min") },
+                            label = { Text("Min Alert") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.weight(1f)

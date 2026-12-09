@@ -60,10 +60,10 @@ enum class AppDestination(
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    OVERVIEW("Overview", Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
-    CASHIER("E-Cashier", Icons.Filled.PointOfSale, Icons.Outlined.PointOfSale),
+    OVERVIEW("Home", Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
+    CASHIER("Cashier", Icons.Filled.PointOfSale, Icons.Outlined.PointOfSale),
     CATALOG("Supply", Icons.Filled.Inventory2, Icons.Outlined.Inventory2),
-    TIMELINE("Timeline", Icons.Filled.History, Icons.Outlined.History),
+    TIMELINE("History", Icons.Filled.History, Icons.Outlined.History),
     VAULT("Vault", Icons.Filled.FolderSpecial, Icons.Outlined.FolderSpecial)
 }
 
@@ -133,7 +133,14 @@ fun SilverLedgerApp(
                                         contentDescription = dest.label
                                     )
                                 },
-                                label = { Text(dest.label, maxLines = 1) },
+                                label = {
+                                    Text(
+                                        text = dest.label,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
                                 modifier = Modifier.testTag("nav_${dest.name}")
                             )
                         }

@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,6 +68,7 @@ private enum class TimelineFilterChip(val label: String) {
     AML_ONLY("AML & Overdue")
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TimelineScreen(
     owner: OwnerProfileEntity,
@@ -230,65 +233,87 @@ fun TimelineScreen(
                             }
                             .padding(14.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FlowRow(
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
                                     Text(
                                         text = tx.type.shortLabel.uppercase(),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (isFriction) ledgerColors.onWarningYellowBg else MaterialTheme.colorScheme.primary
                                     )
-                                    Spacer(Modifier.width(6.dp))
                                     Text(
                                         text = tx.referenceCode,
                                         style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     if (tx.isAmlFlagged) {
-                                        Spacer(Modifier.width(6.dp))
-                                        Icon(
-                                            Icons.Default.Warning,
-                                            contentDescription = "AML Flagged",
-                                            tint = ledgerColors.onWarningYellowBg,
-                                            modifier = Modifier.size(14.dp)
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                Icons.Default.Warning,
+                                                contentDescription = "AML Flagged",
+                                                tint = ledgerColors.onWarningYellowBg,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(Modifier.width(2.dp))
+                                            Text(
+                                                "AML",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = ledgerColors.onWarningYellowBg
+                                            )
+                                        }
                                     }
-                                }
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = tx.clientNameSnapshot.ifBlank { "Counterparty" },
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "${formatDateTime(tx.timestamp)} · ${tx.paymentMethod.label} · ${tx.status.label}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = formatMoney(tx.totalAmount, sym),
-                                    style = MonoTabularStyle.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = MaterialTheme.typography.titleMedium.fontSize
-                                    )
-                                )
-                                if (tx.netProfitImpact != 0.0) {
-                                    Text(
-                                        text = "P&L ${formatMoney(tx.netProfitImpact, sym, true)}",
-                                        style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                                        color = if (tx.netProfitImpact < 0) ledgerColors.onWarningYellowBg else ledgerColors.profitInk
-                                    )
                                 }
                                 Icon(
                                     if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                     contentDescription = "Toggle details",
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                    Text(
+                                        text = tx.clientNameSnapshot.ifBlank { "Counterparty" },
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        text = "${formatDateTime(tx.timestamp)} · ${tx.paymentMethod.label} · ${tx.status.label}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = formatMoney(tx.totalAmount, sym),
+                                        style = MonoTabularStyle.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = MaterialTheme.typography.titleMedium.fontSize
+                                        ),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    if (tx.netProfitImpact != 0.0) {
+                                        Text(
+                                            text = "P&L ${formatMoney(tx.netProfitImpact, sym, true)}",
+                                            style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+                                            color = if (tx.netProfitImpact < 0) ledgerColors.onWarningYellowBg else ledgerColors.profitInk,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -329,40 +354,47 @@ fun TimelineScreen(
                                 pair.items.forEach { line ->
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.Top
                                     ) {
                                         Text(
                                             "• ${line.itemNameSnapshot} × ${formatQty(line.quantity)}",
-                                            style = MaterialTheme.typography.bodyMedium
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            modifier = Modifier.weight(1f).padding(end = 8.dp)
                                         )
                                         Text(
                                             formatMoney(line.quantity * line.unitPrice, sym),
-                                            style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize)
+                                            style = MonoTabularStyle.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     OutlinedButton(
                                         onClick = { onTogglePaid(tx) },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
-                                        Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text(if (tx.status == PaymentStatus.PAID) "Mark Pending" else "Mark Paid")
+                                        Text(
+                                            if (tx.status == PaymentStatus.PAID) "Mark Pending" else "Mark Paid",
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                     if (tx.status != PaymentStatus.OVERDUE && tx.type == TransactionType.SALE_INCOME) {
                                         OutlinedButton(
                                             onClick = { onMarkOverdue(tx) },
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                         ) {
-                                            Text("Overdue")
+                                            Text("Overdue", maxLines = 1, softWrap = false)
                                         }
                                     }
-                                    Spacer(Modifier.weight(1f))
                                     IconButton(onClick = { onDeleteTransaction(tx.id) }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Delete transaction")
                                     }
