@@ -1,0 +1,6 @@
+{
+  "name": "SilverLedger",
+  "description": "Offline-first E-Cashier, financial & supply/demand ledger, client CRM, visual analytics, Tax/Bank/AML PDF & CSV exports, and single-file JSON backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
